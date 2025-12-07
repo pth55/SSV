@@ -34,3 +34,7 @@ package-lock.json
 *package-lock.json
 yarn.lock
 pnpm-lock.yaml
+
+tasks.txt
+test.txt
+task.txt

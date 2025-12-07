@@ -1,70 +1,46 @@
 # Secure Student Vault
 
-A modern, TypeScript + React web app scaffolded with Vite that provides a polished UI for uploading, viewing and managing student files and related functionality. The project uses a component-driven design (shadcn/ui and Radix primitives), Tailwind CSS for styling, and includes helper libraries for contract integration and utilities.
+Simple React + TypeScript app (Vite) for uploading, viewing and managing student files pinned to IPFS.
 
-**Quick overview**
+Quick facts
 
-- **Purpose:** Provide a secure, easy-to-use interface to upload, list, and manage student files with profile and dashboard views.
-- **Key areas:** Upload zone, file cards, profile modal, dashboard pages, and a small `lib` layer for contract/ABI utilities.
+- Minimal UI built with Tailwind + shadcn/Radix primitives
+- Files are pinned to IPFS and registered on-chain (helpers in `src/lib/contract.ts`)
+- Downloads and viewing use short-lived Pinata signed URLs (generated from `VITE_PINATA_JWT`) to speed up access and avoid slow public gateway fetches
 
-**Features**
-
-- **File upload UI:** Drag-and-drop upload zone and file cards (`src/components/UploadZone.tsx`, `src/components/FileCard.tsx`).
-- **Profile & account UI:** Profile modal and profile view components (`src/components/ProfileModal.tsx`, `src/components/ProfileView.tsx`).
-- **Routing & pages:** Landing, Dashboard, Index, and NotFound pages in `src/pages/`.
-- **Design system:** Reusable UI primitives and components under `src/components/ui/` (buttons, dialogs, inputs, toasts, etc.).
-- **Smart contract helpers:** ABI and contract helpers in `src/lib/abi.ts` and `src/lib/contract.ts` for on-chain integrations.
-
-**Tech stack**
-
-- **Framework:** React + TypeScript (Vite)
-- **Styling:** Tailwind CSS
-- **UI primitives:** shadcn UI / Radix components
-- **State / data:** `@tanstack/react-query` (present in deps)
-- **Web3:** `web3` and contract helpers under `src/lib`
-- **Bundler / dev server:** Vite
-
-**Requirements**
-
-- Node.js 18+ (recommended)
-- npm (or `pnpm`/`yarn` if you prefer)
-
-**Install & run (development)**
-
-Open a terminal in the project root and run:
+Install & run
 
 ```powershell
 npm install
 npm run dev
 ```
 
-This starts the Vite dev server (default: http://localhost:5173).
-
-**Build & preview**
+Build & preview
 
 ```powershell
 npm run build
 npm run preview
 ```
 
-`npm run build` creates a production bundle in `dist/`. `npm run preview` serves the built output locally.
+Environment (local)
 
-**Project structure (high level)**
+Create `.env.local` with these values (do NOT commit secrets):
 
-- `src/` — application source
-  - `main.tsx`, `App.tsx` — app entry and routing
-  - `components/` — UI components and `ui/` primitives
-  - `pages/` — route pages (`Dashboard`, `Landing`, etc.)
-  - `lib/` — helpers such as `abi.ts`, `contract.ts`, `utils.ts`
+- `VITE_CONTRACT_ADDRESS` — optional override for on-chain contract
+- `VITE_PINATA_API_KEY` — Pinata API key (used for uploads)
+- `VITE_PINATA_SECRET_KEY` — Pinata secret (used for uploads)
+- `VITE_PINATA_GATEWAY_URL` — your Pinata gateway domain (e.g. `your-gateway.mypinata.cloud`)
+- `VITE_PINATA_JWT` — JWT used to request short-lived signed URLs (used for view/download)
 
-**Notes & next steps**
+Files & features
 
-- If you plan to enable on-chain interactions, configure provider keys and environment variables and review `src/lib/contract.ts`.
-- Add a `.env` or `.env.local` for secrets, API keys, or provider URLs and ensure they're excluded from source control.
-- Consider adding README sections for deployment (Vercel/Netlify/Azure) if you plan to host the frontend.
+- `src/components/UploadZone.tsx` — drag & drop uploader
+- `src/components/FileCard.tsx` — file listing with Open (signed link, 10s) and Download (signed link, blob download)
+- `src/pages/Dashboard.tsx` — file list, simple filters and sort
 
-**Contributing**
+Notes
 
-- Open issues or PRs. Keep changes focused and add tests where appropriate.
+- Keep `.env.local` out of git. The app uses `VITE_PINATA_JWT` to create signed download/view links; increase link expiry in code if needed.
+- For very large downloads the app fetches the file as a blob for direct download — consider streaming or server-side proxy for huge files.
 
----
+That's it — run the dev server and test Upload / Open / Download from the Dashboard.

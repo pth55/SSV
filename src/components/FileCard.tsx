@@ -12,6 +12,9 @@ import {
 } from "./Icons";
 import { IPFS_GATEWAY } from "@/lib/contract";
 import type { FileData } from "@/lib/contract";
+import { useToast } from "@/hooks/use-toast";
+import { requestPinataSignedUrl } from "@/lib/pinata";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 interface FileCardProps {
   file: FileData;
@@ -20,6 +23,9 @@ interface FileCardProps {
 
 export default function FileCard({ file, index }: FileCardProps) {
   const [copied, setCopied] = useState(false);
+  const { toast } = useToast();
+  const [openLoading, setOpenLoading] = useState(false);
+  const [downloadLoading, setDownloadLoading] = useState(false);
 
   const ipfsLink = `${IPFS_GATEWAY}/ipfs/${file.cid}`;
   const timestamp = file.timestamp
@@ -32,7 +38,161 @@ export default function FileCard({ file, index }: FileCardProps) {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleDownload = async () => {
+    setDownloadLoading(true);
+    const pending = toast({
+      title: "Preparing download...",
+      description: "Generating secure link",
+    });
+    try {
+      const gatewayDomain = import.meta.env.VITE_PINATA_GATEWAY_URL as
+        | string
+        | undefined;
+      const fileUrl = gatewayDomain
+        ? `https://${gatewayDomain}/files/${file.cid}`
+        : ipfsLink;
+      const signed = await requestPinataSignedUrl(fileUrl, 5);
+
+      pending.update({
+        title: "Downloading...",
+        description: "Starting transfer",
+      });
+
+      const fileResp = await fetch(signed);
+      if (!fileResp.ok) {
+        const txt = await fileResp.text().catch(() => "");
+        pending.update({
+          title: "Download failed",
+          description: txt || `HTTP ${fileResp.status}`,
+        });
+        return;
+      }
+
+      const blob = await fileResp.blob();
+      const objectUrl = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = file.name || "download";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(objectUrl);
+
+      pending.update({
+        title: "Download started",
+        description: "Check your browser's downloads",
+      });
+      setTimeout(() => pending.dismiss(), 2500);
+    } catch (err: any) {
+      pending.update({
+        title: "Error",
+        description: String(err?.message || err),
+      });
+    } finally {
+      setDownloadLoading(false);
+    }
+  };
+
+  const handleOpen = async () => {
+    setOpenLoading(true);
+    // open a blank tab synchronously to avoid popup blockers
+    const newWin = window.open("about:blank", "_blank", "noopener,noreferrer");
+    const pending = toast({
+      title: "Preparing link...",
+      description: "Generating secure view link",
+    });
+    try {
+      const gatewayDomain = import.meta.env.VITE_PINATA_GATEWAY_URL as
+        | string
+        | undefined;
+      const fileUrl = gatewayDomain
+        ? `https://${gatewayDomain}/files/${file.cid}`
+        : ipfsLink;
+      const signed = await requestPinataSignedUrl(fileUrl, 10);
+
+      pending.update({
+        title: "Opening file",
+        description: "Opening in a new tab",
+      });
+
+      if (newWin) {
+        try {
+          // Try direct navigation first
+          newWin.location.href = signed;
+        } catch (navErr) {
+          // If navigation fails, write a small redirect page into the opened tab
+          try {
+            const html = `<!doctype html><meta charset="utf-8"><title>Opening file...</title><meta http-equiv="refresh" content="0;url=${signed}"><body style="font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;margin:24px">Opening file... <a href="${signed}" target="_blank">Open</a></body>`;
+            newWin.document.open();
+            newWin.document.write(html);
+            newWin.document.close();
+          } catch (writeErr) {
+            // Last resort: open new tab with signed URL
+            window.open(signed, "_blank", "noopener,noreferrer");
+          }
+        }
+      } else {
+        // Popup blocked: open the signed URL in a new tab (single tab)
+        window.open(signed, "_blank", "noopener,noreferrer");
+      }
+
+      setTimeout(() => pending.dismiss(), 2500);
+    } catch (err: any) {
+      pending.update({
+        title: "Error",
+        description: String(err?.message || err),
+      });
+      try {
+        newWin?.close();
+      } catch (e) {}
+    } finally {
+      setOpenLoading(false);
+    }
+  };
+
   const getFileIcon = () => {
+    // Prefer using the filename extension for more reliable type detection
+    const name = file.name || "";
+    const maybeExt = name.split(".").pop() || "";
+    const ext = maybeExt.split("?")[0].toLowerCase();
+
+    const imageExt = [
+      "jpg",
+      "jpeg",
+      "png",
+      "gif",
+      "bmp",
+      "webp",
+      "svg",
+      "tiff",
+    ];
+    const videoExt = ["mp4", "mov", "avi", "mkv", "webm"];
+    const pdfExt = ["pdf"];
+    const docExt = [
+      "doc",
+      "docx",
+      "rtf",
+      "odt",
+      "txt",
+      "md",
+      "ppt",
+      "pptx",
+      "xls",
+      "xlsx",
+      "csv",
+    ];
+    const audioExt = ["mp3", "wav", "ogg", "m4a", "flac"];
+    const archiveExt = ["zip", "rar", "7z", "tar", "gz"];
+
+    if (imageExt.includes(ext)) return "🖼️";
+    if (videoExt.includes(ext)) return "🎬";
+    if (pdfExt.includes(ext)) return "📄";
+    if (docExt.includes(ext)) return "📄";
+    if (audioExt.includes(ext)) return "🎵";
+    if (archiveExt.includes(ext)) return "🗜️";
+
+    // Fallback: try category field, then generic folder
     const category = file.category?.toLowerCase() || "";
     if (category.includes("image")) return "🖼️";
     if (category.includes("pdf")) return "📄";
@@ -104,17 +264,23 @@ export default function FileCard({ file, index }: FileCardProps) {
 
       {/* Actions */}
       <div className="flex gap-2">
-        <Button variant="default" size="sm" className="flex-1" asChild>
-          <a href={ipfsLink} target="_blank" rel="noreferrer">
-            <ExternalLink className="w-4 h-4" />
-            Open
-          </a>
+        <Button
+          variant="default"
+          size="sm"
+          className="flex-1"
+          onClick={handleOpen}
+        >
+          <ExternalLink className="w-4 h-4" />
+          Open
         </Button>
-        <Button variant="outline" size="sm" className="flex-1" asChild>
-          <a href={ipfsLink} download={file.name}>
-            <Download className="w-4 h-4" />
-            Download
-          </a>
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex-1"
+          onClick={handleDownload}
+        >
+          <Download className="w-4 h-4" />
+          Download
         </Button>
       </div>
     </motion.div>

@@ -37,6 +37,11 @@ export default function Dashboard() {
   const [files, setFiles] = useState<FileData[]>([]);
   const [tab, setTab] = useState("files");
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [sortOption, setSortOption] = useState<
+    "date_desc" | "date_asc" | "name_asc" | "name_desc"
+  >("date_desc");
+  const [filterType, setFilterType] = useState<string>("all");
+  const [filterCategory, setFilterCategory] = useState<string>("all");
 
   // Load profile and files
   const loadProfileAndFiles = useCallback(async (acc: string) => {
@@ -44,7 +49,7 @@ export default function Dashboard() {
     try {
       const prof = await getMyProfile(acc);
       setProfile(prof);
-      
+
       try {
         const f = await getFiles(acc);
         setFiles(Array.isArray(f) ? f : []);
@@ -86,7 +91,8 @@ export default function Dashboard() {
 
         // Subscribe to account changes
         unsubAccounts = onAccountsChanged(async (newAccounts) => {
-          const newAcc = newAccounts && newAccounts.length ? newAccounts[0] : null;
+          const newAcc =
+            newAccounts && newAccounts.length ? newAccounts[0] : null;
           setAccount(newAcc);
           if (!newAcc) {
             setProfile(null);
@@ -183,7 +189,13 @@ export default function Dashboard() {
   }
 
   // Profile submit
-  async function handleProfileSubmit({ name, roll, phone, dob, other }: {
+  async function handleProfileSubmit({
+    name,
+    roll,
+    phone,
+    dob,
+    other,
+  }: {
     name: string;
     roll: string;
     phone: string;
@@ -257,7 +269,7 @@ export default function Dashboard() {
             <div className="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center mb-6 shadow-lg shadow-primary/25">
               <Blocks className="w-10 h-10 text-white" />
             </div>
-            
+
             <h1 className="text-2xl font-bold text-foreground mb-2">
               Connect Your Wallet
             </h1>
@@ -321,19 +333,147 @@ export default function Dashboard() {
               transition={{ duration: 0.3 }}
             >
               <div className="mb-6">
-                <h1 className="text-2xl font-bold text-foreground">Your Files</h1>
+                <h1 className="text-2xl font-bold text-foreground">
+                  Your Files
+                </h1>
                 <p className="text-muted-foreground">
                   Documents stored on IPFS with on-chain verification
                 </p>
+              </div>
+
+              {/* Filters & sorting - minimal UI integrated into header */}
+              <div className="flex items-center gap-3 mb-4">
+                <label className="text-sm text-muted-foreground">Sort:</label>
+                <select
+                  value={sortOption}
+                  onChange={(e) => setSortOption(e.target.value as any)}
+                  className="text-sm rounded px-2 py-1"
+                >
+                  <option value="date_desc">Date (newest)</option>
+                  <option value="date_asc">Date (oldest)</option>
+                  <option value="name_asc">Name (A → Z)</option>
+                  <option value="name_desc">Name (Z → A)</option>
+                </select>
+
+                <label className="text-sm text-muted-foreground">Type:</label>
+                <select
+                  value={filterType}
+                  onChange={(e) => setFilterType(e.target.value)}
+                  className="text-sm rounded px-2 py-1"
+                >
+                  <option value="all">All</option>
+                  <option value="image">Images</option>
+                  <option value="video">Videos</option>
+                  <option value="pdf">PDFs</option>
+                  <option value="doc">Docs</option>
+                  <option value="audio">Audio</option>
+                  <option value="archive">Archives</option>
+                </select>
+
+                <label className="text-sm text-muted-foreground">
+                  Category:
+                </label>
+                <select
+                  value={filterCategory}
+                  onChange={(e) => setFilterCategory(e.target.value)}
+                  className="text-sm rounded px-2 py-1"
+                >
+                  <option value="all">All</option>
+                  {Array.from(new Set(files.map((f) => f.category || "")))
+                    .filter((c) => c)
+                    .map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                </select>
               </div>
 
               {files.length === 0 ? (
                 <EmptyState onUpload={() => setTab("upload")} />
               ) : (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {files.map((file, index) => (
-                    <FileCard key={`${file.cid}-${index}`} file={file} index={index} />
-                  ))}
+                  {/** compute filtered + sorted list inline */}
+                  {(() => {
+                    function getType(f: (typeof files)[number]) {
+                      const name = f.name || "";
+                      const maybeExt = name.split(".").pop() || "";
+                      const ext = maybeExt.split("?")[0].toLowerCase();
+                      const imageExt = [
+                        "jpg",
+                        "jpeg",
+                        "png",
+                        "gif",
+                        "bmp",
+                        "webp",
+                        "svg",
+                        "tiff",
+                      ];
+                      const videoExt = ["mp4", "mov", "avi", "mkv", "webm"];
+                      const pdfExt = ["pdf"];
+                      const docExt = [
+                        "doc",
+                        "docx",
+                        "rtf",
+                        "odt",
+                        "txt",
+                        "md",
+                        "ppt",
+                        "pptx",
+                        "xls",
+                        "xlsx",
+                        "csv",
+                      ];
+                      const audioExt = ["mp3", "wav", "ogg", "m4a", "flac"];
+                      const archiveExt = ["zip", "rar", "7z", "tar", "gz"];
+                      if (imageExt.includes(ext)) return "image";
+                      if (videoExt.includes(ext)) return "video";
+                      if (pdfExt.includes(ext)) return "pdf";
+                      if (docExt.includes(ext)) return "doc";
+                      if (audioExt.includes(ext)) return "audio";
+                      if (archiveExt.includes(ext)) return "archive";
+                      return "other";
+                    }
+
+                    let list = files.slice();
+
+                    if (filterType !== "all") {
+                      list = list.filter((f) => getType(f) === filterType);
+                    }
+                    if (filterCategory !== "all") {
+                      list = list.filter(
+                        (f) => (f.category || "") === filterCategory
+                      );
+                    }
+
+                    list.sort((a, b) => {
+                      if (sortOption === "date_desc") {
+                        return (
+                          Number(b.timestamp || 0) - Number(a.timestamp || 0)
+                        );
+                      }
+                      if (sortOption === "date_asc") {
+                        return (
+                          Number(a.timestamp || 0) - Number(b.timestamp || 0)
+                        );
+                      }
+                      if (sortOption === "name_asc") {
+                        return (a.name || "").localeCompare(b.name || "");
+                      }
+                      if (sortOption === "name_desc") {
+                        return (b.name || "").localeCompare(a.name || "");
+                      }
+                      return 0;
+                    });
+
+                    return list.map((file, index) => (
+                      <FileCard
+                        key={`${file.cid}-${index}`}
+                        file={file}
+                        index={index}
+                      />
+                    ));
+                  })()}
                 </div>
               )}
             </motion.div>
@@ -350,16 +490,20 @@ export default function Dashboard() {
               className="max-w-2xl mx-auto"
             >
               <div className="mb-6">
-                <h1 className="text-2xl font-bold text-foreground">Upload File</h1>
+                <h1 className="text-2xl font-bold text-foreground">
+                  Upload File
+                </h1>
                 <p className="text-muted-foreground">
                   Pin to IPFS and register on the blockchain
                 </p>
               </div>
 
-              <UploadZone onSuccess={() => {
-                loadProfileAndFiles(account);
-                setTab("files");
-              }} />
+              <UploadZone
+                onSuccess={() => {
+                  loadProfileAndFiles(account);
+                  setTab("files");
+                }}
+              />
             </motion.div>
           )}
 
@@ -374,7 +518,9 @@ export default function Dashboard() {
               className="max-w-2xl mx-auto"
             >
               <div className="mb-6">
-                <h1 className="text-2xl font-bold text-foreground">Your Profile</h1>
+                <h1 className="text-2xl font-bold text-foreground">
+                  Your Profile
+                </h1>
                 <p className="text-muted-foreground">
                   Your on-chain student record
                 </p>
@@ -392,7 +538,11 @@ export default function Dashboard() {
       {/* Profile Modal */}
       <ProfileModal
         open={showProfileModal}
-        initial={profile ? { ...profile, registered: profileComplete } : { registered: profileComplete }}
+        initial={
+          profile
+            ? { ...profile, registered: profileComplete }
+            : { registered: profileComplete }
+        }
         onClose={() => setShowProfileModal(false)}
         onSubmit={handleProfileSubmit}
       />

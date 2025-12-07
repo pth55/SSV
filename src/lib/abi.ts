@@ -76,7 +76,9 @@ const ABI = [
     type: "function",
   },
   {
-    inputs: [{ internalType: "address", name: "_studentAddress", type: "address" }],
+    inputs: [
+      { internalType: "address", name: "_studentAddress", type: "address" },
+    ],
     name: "getFiles",
     outputs: [
       {
@@ -87,7 +89,7 @@ const ABI = [
           { internalType: "uint256", name: "timestamp", type: "uint256" },
           { internalType: "string", name: "description", type: "string" },
         ],
-        internalType: "struct StudentRecords.File[]",
+        internalType: "struct Secure Student Vault.File[]",
         name: "",
         type: "tuple[]",
       },

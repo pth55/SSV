@@ -2,7 +2,16 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Wallet, Shield, Globe, Zap, Blocks, ArrowRight, Loader2, AlertCircle } from "@/components/Icons";
+import {
+  Wallet,
+  Shield,
+  Globe,
+  Zap,
+  Blocks,
+  ArrowRight,
+  Loader2,
+  AlertCircle,
+} from "@/components/Icons";
 import { connectWallet, getAccounts } from "@/lib/contract";
 
 export default function Landing() {
@@ -12,14 +21,14 @@ export default function Landing() {
 
   useEffect(() => {
     let mounted = true;
-    
+
     // Check if user just logged out - don't auto-redirect
     const loggedOut = sessionStorage.getItem("logged_out");
     if (loggedOut) {
       sessionStorage.removeItem("logged_out");
       return;
     }
-    
+
     (async () => {
       try {
         const accs = await getAccounts();
@@ -31,7 +40,9 @@ export default function Landing() {
         // silently ignore
       }
     })();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [navigate]);
 
   async function onConnect() {
@@ -45,8 +56,13 @@ export default function Landing() {
       console.error("connect error", e);
       const msg = e?.message ?? String(e);
       if (msg.toLowerCase().includes("timed out")) {
-        setError("Connection timed out. Please check your wallet and try again.");
-      } else if (msg.toLowerCase().includes("meta") || msg.toLowerCase().includes("not detected")) {
+        setError(
+          "Connection timed out. Please check your wallet and try again."
+        );
+      } else if (
+        msg.toLowerCase().includes("meta") ||
+        msg.toLowerCase().includes("not detected")
+      ) {
         setError("MetaMask not detected. Please install MetaMask to continue.");
       } else {
         setError(msg);
@@ -60,17 +76,20 @@ export default function Landing() {
     {
       icon: Shield,
       title: "Immutable Records",
-      description: "Your documents are permanently stored on the blockchain, ensuring tamper-proof verification.",
+      description:
+        "Your documents are permanently stored on the blockchain, ensuring tamper-proof verification.",
     },
     {
       icon: Globe,
       title: "Decentralized Storage",
-      description: "Files are distributed across IPFS network, eliminating single points of failure.",
+      description:
+        "Files are distributed across IPFS network, eliminating single points of failure.",
     },
     {
       icon: Zap,
       title: "Instant Access",
-      description: "Retrieve your documents anytime, anywhere with just your wallet connection.",
+      description:
+        "Retrieve your documents anytime, anywhere with just your wallet connection.",
     },
   ];
 
@@ -85,12 +104,22 @@ export default function Landing() {
         />
         <motion.div
           animate={{ y: [0, 20, 0], rotate: [0, -10, 0] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          transition={{
+            duration: 10,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 1,
+          }}
           className="absolute top-40 right-20 w-80 h-80 bg-accent/10 rounded-full blur-3xl"
         />
         <motion.div
           animate={{ y: [0, 15, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+          transition={{
+            duration: 6,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 2,
+          }}
           className="absolute bottom-20 left-1/3 w-72 h-72 bg-primary/5 rounded-full blur-3xl"
         />
       </div>
@@ -102,10 +131,16 @@ export default function Landing() {
             <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary to-accent shadow-lg shadow-primary/25">
               <Blocks className="w-6 h-6 text-white" />
             </div>
-            <span className="text-xl font-bold gradient-text">StudentRecords</span>
+            <span className="text-xl font-bold gradient-text">
+              Secure Student Vault
+            </span>
           </div>
           <Button variant="glass" onClick={onConnect} disabled={loading}>
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wallet className="w-4 h-4" />}
+            {loading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Wallet className="w-4 h-4" />
+            )}
             {loading ? "Connecting..." : "Connect Wallet"}
           </Button>
         </div>
@@ -124,15 +159,15 @@ export default function Landing() {
                 <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                 Powered by Ethereum & IPFS
               </div>
-              
+
               <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-foreground leading-tight mb-6">
                 Your Documents,{" "}
                 <span className="gradient-text">Forever Secure</span>
               </h1>
-              
+
               <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
-                Store your academic records on IPFS with blockchain-verified ownership. 
-                Decentralized, immutable, and always accessible.
+                Store your academic records on IPFS with blockchain-verified
+                ownership. Decentralized, immutable, and always accessible.
               </p>
             </motion.div>
 
@@ -142,7 +177,12 @@ export default function Landing() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4"
             >
-              <Button variant="hero" size="xl" onClick={onConnect} disabled={loading}>
+              <Button
+                variant="hero"
+                size="xl"
+                onClick={onConnect}
+                disabled={loading}
+              >
                 {loading ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
@@ -198,8 +238,12 @@ export default function Landing() {
                 <div className="p-3 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 w-fit mb-4">
                   <feature.icon className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">{feature.title}</h3>
-                <p className="text-muted-foreground text-sm">{feature.description}</p>
+                <h3 className="text-lg font-semibold text-foreground mb-2">
+                  {feature.title}
+                </h3>
+                <p className="text-muted-foreground text-sm">
+                  {feature.description}
+                </p>
               </motion.div>
             ))}
           </motion.div>

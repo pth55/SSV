@@ -35,7 +35,7 @@ export default function UploadZone({ onSuccess }: UploadZoneProps) {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    
+
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       setFile(e.dataTransfer.files[0]);
       setError("");
@@ -58,15 +58,15 @@ export default function UploadZone({ onSuccess }: UploadZoneProps) {
     try {
       // Upload to IPFS via Pinata
       const cid = await uploadFileToPinata(file);
-      
+
       setStatus("registering");
-      
+
       // Register on blockchain
       await addFileOnChain(
         file.name,
         cid,
         category,
-        description || `${file.type} uploaded via StudentRecords`
+        description || `${file.type} uploaded via Secure Student Vault`
       );
 
       setStatus("success");
@@ -83,7 +83,6 @@ export default function UploadZone({ onSuccess }: UploadZoneProps) {
         setStatus("idle");
         onSuccess();
       }, 2000);
-
     } catch (err: any) {
       console.error("Upload error:", err);
       setStatus("error");
@@ -110,7 +109,11 @@ export default function UploadZone({ onSuccess }: UploadZoneProps) {
         animate={{ opacity: 1, y: 0 }}
         className={`
           relative rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-300
-          ${dragActive ? "border-primary bg-primary/5 scale-[1.02]" : "border-border hover:border-primary/50"}
+          ${
+            dragActive
+              ? "border-primary bg-primary/5 scale-[1.02]"
+              : "border-border hover:border-primary/50"
+          }
           ${file ? "bg-muted/30" : ""}
         `}
         onDragEnter={handleDrag}
@@ -233,7 +236,9 @@ export default function UploadZone({ onSuccess }: UploadZoneProps) {
         >
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="category" className="text-sm font-medium">Category</Label>
+              <Label htmlFor="category" className="text-sm font-medium">
+                Category
+              </Label>
               <select
                 id="category"
                 value={category}
@@ -249,7 +254,9 @@ export default function UploadZone({ onSuccess }: UploadZoneProps) {
               </select>
             </div>
             <div>
-              <Label htmlFor="description" className="text-sm font-medium">Description</Label>
+              <Label htmlFor="description" className="text-sm font-medium">
+                Description
+              </Label>
               <Input
                 id="description"
                 value={description}
@@ -274,11 +281,7 @@ export default function UploadZone({ onSuccess }: UploadZoneProps) {
 
       {/* Retry button */}
       {status === "error" && (
-        <Button
-          variant="outline"
-          className="w-full"
-          onClick={resetUpload}
-        >
+        <Button variant="outline" className="w-full" onClick={resetUpload}>
           Try Again
         </Button>
       )}

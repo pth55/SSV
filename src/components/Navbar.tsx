@@ -1,7 +1,16 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Wallet, LogOut, FileText, Upload, User, Copy, Check, Blocks } from "./Icons";
+import {
+  Wallet,
+  LogOut,
+  FileText,
+  Upload,
+  User,
+  Copy,
+  Check,
+  Blocks,
+} from "./Icons";
 
 interface NavbarProps {
   account: string | null;
@@ -10,7 +19,12 @@ interface NavbarProps {
   onLogout: () => void;
 }
 
-export default function Navbar({ account, activeTab, onTabChange, onLogout }: NavbarProps) {
+export default function Navbar({
+  account,
+  activeTab,
+  onTabChange,
+  onLogout,
+}: NavbarProps) {
   const [copied, setCopied] = useState(false);
 
   const tabs = [
@@ -45,7 +59,7 @@ export default function Navbar({ account, activeTab, onTabChange, onLogout }: Na
                 <Blocks className="w-5 h-5 text-white" />
               </div>
               <span className="font-semibold text-lg gradient-text hidden sm:block">
-                StudentRecords
+                Secure Student Vault
               </span>
             </div>
 
@@ -57,9 +71,10 @@ export default function Navbar({ account, activeTab, onTabChange, onLogout }: Na
                   onClick={() => onTabChange(tab.id)}
                   className={`
                     flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
-                    ${activeTab === tab.id 
-                      ? "bg-white shadow-sm text-foreground" 
-                      : "text-muted-foreground hover:text-foreground"
+                    ${
+                      activeTab === tab.id
+                        ? "bg-white shadow-sm text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
                     }
                   `}
                 >
