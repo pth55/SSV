@@ -35,6 +35,7 @@ package-lock.json
 yarn.lock
 pnpm-lock.yaml
 
+DOCUMENTATION.md
 tasks.txt
 test.txt
 task.txt

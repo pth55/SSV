@@ -9,12 +9,16 @@ import {
   Folder,
   Copy,
   Check,
+  Share2,
 } from "./Icons";
-import { IPFS_GATEWAY } from "@/lib/contract";
 import type { FileData } from "@/lib/contract";
 import { useToast } from "@/hooks/use-toast";
+import { useShareModal } from "@/hooks/use-share-modal";
 import { requestPinataSignedUrl } from "@/lib/pinata";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import ShareModal from "@/components/ShareModal";
+
+const IPFS_GATEWAY = "https://gateway.pinata.cloud";
 
 interface FileCardProps {
   file: FileData;
@@ -26,6 +30,9 @@ export default function FileCard({ file, index }: FileCardProps) {
   const { toast } = useToast();
   const [openLoading, setOpenLoading] = useState(false);
   const [downloadLoading, setDownloadLoading] = useState(false);
+
+  const modalId = `share-${file.cid}`;
+  const { isOpen, open, close } = useShareModal(modalId);
 
   const ipfsLink = `${IPFS_GATEWAY}/ipfs/${file.cid}`;
   const timestamp = file.timestamp
@@ -282,7 +289,19 @@ export default function FileCard({ file, index }: FileCardProps) {
           <Download className="w-4 h-4" />
           Download
         </Button>
+        <Button variant="outline" size="sm" className="flex-1" onClick={open}>
+          <Share2 className="w-4 h-4" />
+          Share
+        </Button>
       </div>
+
+      {/* Share Modal */}
+      <ShareModal
+        open={isOpen}
+        fileName={file.name || "File"}
+        cid={file.cid}
+        onClose={close}
+      />
     </motion.div>
   );
 }

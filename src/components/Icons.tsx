@@ -1,14 +1,14 @@
-import { 
-  Wallet, 
-  FileText, 
-  Upload, 
-  User, 
-  LogOut, 
-  ExternalLink, 
-  Download, 
-  Clock, 
-  Folder, 
-  Shield, 
+import {
+  Wallet,
+  FileText,
+  Upload,
+  User,
+  LogOut,
+  ExternalLink,
+  Download,
+  Clock,
+  Folder,
+  Shield,
   Zap,
   Blocks,
   Globe,
@@ -19,7 +19,9 @@ import {
   Loader2,
   AlertCircle,
   Copy,
-  ChevronRight
+  ChevronRight,
+  Share2,
+  Mail,
 } from "lucide-react";
 
 export {
@@ -43,5 +45,7 @@ export {
   Loader2,
   AlertCircle,
   Copy,
-  ChevronRight
+  ChevronRight,
+  Share2,
+  Mail,
 };

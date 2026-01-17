@@ -8,8 +8,6 @@ export const CONTRACT_ADDRESS =
   "0xc966a514c18033ddf7B83eD090f1a8AFAa1b14b8";
 export const PINATA_API_KEY = import.meta.env.VITE_PINATA_API_KEY;
 export const PINATA_SECRET_KEY = import.meta.env.VITE_PINATA_SECRET_KEY;
-// export const IPFS_GATEWAY = import.meta.env.VITE_PINATA_GATEWAY_URL
-export const IPFS_GATEWAY = "https://gateway.pinata.cloud/ipfs/";
 
 let web3: Web3 | null = null;
 let contract: Contract<typeof ABI> | null = null;
